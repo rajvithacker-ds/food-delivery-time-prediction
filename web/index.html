@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Food delivery time predictor</title>
+<meta name="description" content="Three quick steps to see when your food is likely to arrive.">
+<link rel="stylesheet" href="vendor/leaflet.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>When will the food arrive?</h1>
+  <p>Answer three quick questions, then press Predict.</p>
+  <!-- the road is the step indicator: the scooter drives to the step you are on -->
+  <nav class="road" aria-label="Steps">
+    <span class="scooter" aria-hidden="true">🛵</span>
+    <ol id="steps">
+      <li><button type="button" data-go="0">Route</button></li>
+      <li><button type="button" data-go="1">Conditions</button></li>
+      <li><button type="button" data-go="2">Order</button></li>
+      <li><button type="button" data-go="3">Arrival</button></li>
+    </ol>
+  </nav>
+</header>
+
+<main>
+  <section class="screen" data-step="0">
+    <h2 tabindex="-1">Where is the food going?</h2>
+    <p>Choose a city. Then tap the map to place the restaurant, and tap again to place your door.</p>
+    <div class="maptools">
+      <label>City <select id="city"></select></label>
+      <div class="seg" id="placing" role="group" aria-label="A map tap places">
+        <button type="button" data-v="restaurant">🍲 Placing restaurant</button>
+        <button type="button" data-v="customer">🏠 Placing my door</button>
+      </div>
+    </div>
+    <div id="map"></div>
+    <p class="note"><span id="distance"></span> <span id="warn" role="alert"></span></p>
+    <div class="nav"><button type="button" class="primary" data-go="1">Next: conditions</button></div>
+  </section>
+
+  <section class="screen" data-step="1" hidden>
+    <h2 tabindex="-1">What is it like outside?</h2>
+    <fieldset><legend>Traffic</legend><div class="tiles" id="traffic"></div></fieldset>
+    <fieldset><legend>Weather</legend><div class="tiles six" id="weather"></div></fieldset>
+    <fieldset><legend>Is it a festival day?</legend><div class="seg short" id="festival"></div></fieldset>
+    <div class="nav"><button type="button" data-go="0">Back</button><button type="button" class="primary" data-go="2">Next: order</button></div>
+  </section>
+
+  <section class="screen" data-step="2" hidden>
+    <h2 tabindex="-1">About the order</h2>
+    <label class="field">Ordered at <input type="datetime-local" id="when"></label>
+    <fieldset><legend>How long will the kitchen take?</legend><div class="seg" id="prep"></div></fieldset>
+    <fieldset><legend>How many other orders is the rider carrying?</legend><div class="seg" id="stops"></div></fieldset>
+    <details>
+      <summary>Rider and vehicle details (optional)</summary>
+      <fieldset><legend>Vehicle</legend><div class="seg" id="vehicle"></div></fieldset>
+      <fieldset><legend>Vehicle condition</legend><div class="seg" id="condition"></div></fieldset>
+      <div class="two">
+        <label class="field">Food <select id="orderType"></select></label>
+        <label class="field">Area type <select id="area"></select></label>
+      </div>
+      <label class="field">Rider age: <output id="ageOut"></output><input type="range" id="age" min="20" max="39"></label>
+    </details>
+    <div class="nav"><button type="button" data-go="1">Back</button><button type="button" class="primary big" data-go="3">Predict delivery time</button></div>
+  </section>
+
+  <section class="screen result" data-step="3" hidden>
+    <div class="answer">
+      <div class="stone">
+        <div class="stone-cap" id="kmLabel"></div>
+        <div class="stone-body"><strong id="mins"></strong><span>minutes</span></div>
+      </div>
+      <div>
+        <h2 tabindex="-1">Your food should arrive around <span id="tDoor"></span></h2>
+        <p id="range"></p>
+        <p id="resultWarn" class="alert"></p>
+      </div>
+    </div>
+
+    <div class="journey">
+      <ol>
+        <li><b id="tOrder"></b><span>Order placed</span></li>
+        <li><b id="tPick"></b><span>Rider picks up</span></li>
+        <li><b id="tArrive"></b><span>At your door</span></li>
+      </ol>
+      <div class="progress"><i id="bar"></i></div>
+      <p id="status" role="status">&nbsp;</p>
+    </div>
+
+    <div class="nav">
+      <button type="button" class="primary" id="ride">Watch the ride</button>
+      <button type="button" data-go="0">Change the order</button>
+      <button type="button" id="save">Save</button>
+      <button type="button" id="share">Copy link</button>
+      <span id="toast" role="status"></span>
+    </div>
+
+    <details id="whyBox">
+      <summary>Why does it take this long?</summary>
+      <p>Each line shows what one thing adds compared with an easy delivery.</p>
+      <ul id="why"></ul>
+    </details>
+    <details>
+      <summary>What if the traffic or weather changes?</summary>
+      <p>Minutes for the same route. Pick a square to see that result.</p>
+      <div class="tablewrap"><table id="grid"></table></div>
+    </details>
+    <details id="savedBox" hidden>
+      <summary>Saved orders</summary>
+      <ul id="saved"></ul>
+      <button type="button" id="clear">Clear saved orders</button>
+    </details>
+  </section>
+</main>
+
+<footer>
+  <details>
+    <summary>How accurate is this?</summary>
+    <p>An XGBoost model trained on about 41,000 deliveries in 22 Indian cities. On deliveries it had not seen, it missed by 3.4 minutes on average, 77% of predictions were within 5 minutes, and its R² score was 0.79.</p>
+    <p>It measures a straight line between the two pins, not the road route. The data covers trips of 1.5 to 21 km and prep times of 5 to 15 minutes. Traffic and weather are what you choose, not live readings.</p>
+  </details>
+</footer>
+
+<script src="vendor/leaflet.js"></script>
+<script src="model.js"></script>
+<script src="predict.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
