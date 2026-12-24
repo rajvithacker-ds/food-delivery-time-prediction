@@ -1,4 +1,5 @@
 # Food Delivery Completion Time Prediction
+*Completed in April 2026. Web app redesigned and added to GitHub in December 2026.*
 
 A website that estimates how long a food delivery will take. Put the restaurant and the customer on a map, set the traffic, weather and order details, then press Predict.
 
